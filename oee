@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JPI OEE Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 1.5rem;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        #searchInput {
+            padding: 0.75rem 1rem 0.75rem 2.8rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            width: 300px;
+            transition: var(--transition);
+            background: #f8fafc;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            background: white;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.4rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-light);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background: #f1f5f9;
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark), #1d4ed8);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Machines Grid */
+        .machines-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1.75rem;
+        }
+
+        .machine-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .machine-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 30px -5px rgba(0, 0, 0, 0.12), 0 10px 15px -5px rgba(0, 0, 0, 0.08);
+        }
+
+        .machine-header {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            padding: 1.5rem 1.75rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .machine-id {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text);
+            letter-spacing: 0.5px;
+        }
+
+        /* Machine Type Badge */
+        .machine-type {
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .type-im { background: #dbeafe; color: #1e40af; }
+        .type-bm { background: #fef3c7; color: #92400e; }
+        .type-iml { background: #d1fae5; color: #065f46; }
+
+        /* Beautiful OEE Display */
+        .oee-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .oee-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #10b981 0deg,
+                #f59e0b 150deg,
+                #ef4444 240deg,
+                #94a3b8 360deg
+            );
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            transition: var(--transition);
+        }
+
+        .oee-circle::before {
+            content: '';
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .oee-value {
+            position: relative;
+            z-index: 2;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .oee-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .machine-body {
+            padding: 1.75rem;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .form-group label i {
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .form-group input {
+            padding: 0.85rem;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            background: #fbfcfd;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+
+        .calc-btn {
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 0.75rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            font-size: 1rem;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+        }
+
+        .calc-btn:hover {
+            background: linear-gradient(135deg, var(--primary-dark), #1d4ed8);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .calc-btn i {
+            font-size: 1.1rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.85rem;
+            margin-top: 1.25rem;
+        }
+
+        .result-item {
+            text-align: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .result-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .result-label {
+            font-size: 0.78rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2.5rem;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-top: 2.5rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            #searchInput {
+                width: 100%;
+            }
+            .input-grid, .results-grid {
+                grid-template-columns: 1fr;
+            }
+            .oee-circle {
+                width: 75px;
+                height: 75px;
+            }
+            .oee-circle::before {
+                width: 58px;
+                height: 58px;
+            }
+            .oee-value {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-industry"></i>
+                <div>
+                    <div style="font-size: 1.4rem;">JPI</div>
+                    <div style="font-size: 0.85rem; font-weight: 500; opacity: 0.8;">OEE Dashboard</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search machine (e.g., IM 1, BM 5, IML 3)">
+                </div>
+                <button class="btn btn-outline" onclick="exportToCSV()">
+                    <i class="fas fa-download"></i> Export CSV
+                </button>
+                <button class="btn btn-primary" onclick="calculateAll()">
+                    <i class="fas fa-calculator"></i> Calculate All
+                </button>
+            </div>
+        </header>
+
+        <!-- Machines -->
+        <div class="machines-container" id="machinesGrid">
+            <!-- Generated by JS -->
+        </div>
+
+        <div class="footer">
+            JPI Manufacturing • 33 IM + 17 BM + 10 IML Machines • Real-time OEE • 100% Local
+        </div>
+    </div>
+
+    <script>
+        // Generate machines: 33 IM, 17 BM, 10 IML
+        function createMachines() {
+            const grid = document.getElementById('machinesGrid');
+            grid.innerHTML = '';
+
+            const machines = [];
+
+            // IM 1 to IM 33
+            for (let i = 1; i <= 33; i++) {
+                machines.push({ id: `IM ${i}`, type: 'im' });
+            }
+
+            // BM 1 to BM 17
+            for (let i = 1; i <= 17; i++) {
+                machines.push({ id: `BM ${i}`, type: 'bm' });
+            }
+
+            // IML 1 to IML 10
+            for (let i = 1; i <= 10; i++) {
+                machines.push({ id: `IML ${i}`, type: 'iml' });
+            }
+
+            machines.forEach(machine => {
+                const { id, type } = machine;
+                const card = document.createElement('div');
+                card.className = 'machine-card';
+                card.innerHTML = `
+                    <div class="machine-header">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div class="machine-id">${id}</div>
+                            <div class="machine-type type-${type}">${type.toUpperCase()}</div>
+                        </div>
+                        <div class="oee-container">
+                            <div class="oee-circle" id="oee-circle-${id}">
+                                <div class="oee-value" id="oee-${id}">--%</div>
+                            </div>
+                            <div class="oee-label">OEE</div>
+                        </div>
+                    </div>
+                    <div class="machine-body">
+                        <div class="input-grid">
+                            <div class="form-group">
+                                <label><i class="fas fa-clock"></i> Planned Time (min)</label>
+                                <input type="number" id="ppt-${id}" value="480" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-wrench"></i> Planned DT (min)</label>
+                                <input type="number" id="pd-${id}" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-tools"></i> Unplanned DT (min)</label>
+                                <input type="number" id="ud-${id}" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-stopwatch"></i> Cycle Time (sec)</label>
+                                <input type="number" id="ict-${id}" value="60" min="0.1" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-boxes"></i> Total Units</label>
+                                <input type="number" id="total-${id}" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-check-circle"></i> Good Units</label>
+                                <input type="number" id="good-${id}" value="0" min="0">
+                            </div>
+                        </div>
+                        <button class="calc-btn" onclick="calculateOEE('${id}')">
+                            <i class="fas fa-play"></i> Calculate OEE
+                        </button>
+                        <div class="results-grid">
+                            <div class="result-item">
+                                <div class="result-label">Availability</div>
+                                <div class="result-value" id="avail-${id}">--%</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Performance</div>
+                                <div class="result-value" id="perf-${id}">--%</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Quality</div>
+                                <div class="result-value" id="qual-${id}">--%</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Run Time</div>
+                                <div class="result-value" id="runtime-${id}">-- min</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Calculate OEE
+        function calculateOEE(machineId) {
+            const ppt = parseFloat(document.getElementById(`ppt-${machineId}`).value) || 0;
+            const pd = parseFloat(document.getElementById(`pd-${machineId}`).value) || 0;
+            const ud = parseFloat(document.getElementById(`ud-${machineId}`).value) || 0;
+            const ictSec = parseFloat(document.getElementById(`ict-${machineId}`).value) || 0;
+            const total = parseFloat(document.getElementById(`total-${machineId}`).value) || 0;
+            const good = parseFloat(document.getElementById(`good-${machineId}`).value) || 0;
+
+            if (ppt <= 0 || ictSec <= 0) {
+                alert(`Invalid input for ${machineId}: Check Planned Time and Cycle Time`);
+                return;
+            }
+            if (good > total) {
+                alert(`Good units cannot exceed total units for ${machineId}`);
+                return;
+            }
+
+            const runTime = ppt - pd - ud;
+            const availability = runTime > 0 ? runTime / ppt : 0;
+            const ictMin = ictSec / 60;
+            const performance = runTime > 0 ? (ictMin * total) / runTime : 0;
+            const quality = total > 0 ? good / total : 0;
+            const oee = availability * performance * quality;
+
+            // Update results
+            document.getElementById(`avail-${machineId}`).textContent = (availability * 100).toFixed(1) + '%';
+            document.getElementById(`perf-${machineId}`).textContent = (performance * 100).toFixed(1) + '%';
+            document.getElementById(`qual-${machineId}`).textContent = (quality * 100).toFixed(1) + '%';
+            document.getElementById(`runtime-${machineId}`).textContent = runTime.toFixed(0);
+
+            const oeePct = (oee * 100).toFixed(1);
+            const valueEl = document.getElementById(`oee-${machineId}`);
+            const circleEl = document.getElementById(`oee-circle-${machineId}`);
+
+            valueEl.textContent = oeePct + '%';
+
+            // Dynamic gradient based on OEE
+            let deg = 360;
+            if (oee >= 0.85) deg = 0;
+            else if (oee >= 0.60) deg = 150;
+            else deg = 240;
+
+            circleEl.style.background = `conic-gradient(
+                #10b981 0deg,
+                #f59e0b 150deg,
+                #ef4444 240deg,
+                #94a3b8 ${deg}deg
+            )`;
+        }
+
+        function calculateAll() {
+            const machines = [];
+            for (let i = 1; i <= 33; i++) machines.push(`IM ${i}`);
+            for (let i = 1; i <= 17; i++) machines.push(`BM ${i}`);
+            for (let i = 1; i <= 10; i++) machines.push(`IML ${i}`);
+
+            machines.forEach(id => calculateOEE(id));
+        }
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const q = this.value.toLowerCase();
+            document.querySelectorAll('.machine-card').forEach(c => {
+                const id = c.querySelector('.machine-id').textContent.toLowerCase();
+                c.style.display = id.includes(q) ? 'block' : 'none';
+            });
+        });
+
+        // Export CSV
+        function exportToCSV() {
+            let csv = 'Machine,Type,Planned Time,Planned DT,Unplanned DT,Run Time,Cycle Time (sec),Total Units,Good Units,Availability,Performance,Quality,OEE\n';
+            
+            const machines = [];
+            for (let i = 1; i <= 33; i++) machines.push({ id: `IM ${i}`, type: 'IM' });
+            for (let i = 1; i <= 17; i++) machines.push({ id: `BM ${i}`, type: 'BM' });
+            for (let i = 1; i <= 10; i++) machines.push({ id: `IML ${i}`, type: 'IML' });
+
+            machines.forEach(m => {
+                const id = m.id;
+                const type = m.type;
+                const ppt = document.getElementById(`ppt-${id}`).value || '0';
+                const pd = document.getElementById(`pd-${id}`).value || '0';
+                const ud = document.getElementById(`ud-${id}`).value || '0';
+                const rt = (parseFloat(ppt) - parseFloat(pd) - parseFloat(ud)).toFixed(0);
+                const ict = document.getElementById(`ict-${id}`).value || '0';
+                const tot = document.getElementById(`total-${id}`).value || '0';
+                const good = document.getElementById(`good-${id}`).value || '0';
+                const a = document.getElementById(`avail-${id}`).textContent.replace('%','');
+                const p = document.getElementById(`perf-${id}`).textContent.replace('%','');
+                const q = document.getElementById(`qual-${id}`).textContent.replace('%','');
+                const o = document.getElementById(`oee-${id}`).textContent.replace('%','');
+                csv += `${id},${type},${ppt},${pd},${ud},${rt},${ict},${tot},${good},${a},${p},${q},${o}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'JPI_OEE_IM_BM_IML.csv'; a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Init
+        window.onload = () => {
+            createMachines();
+            setTimeout(() => {
+                // Demo data for IM 1
+                const demoId = 'IM 1';
+                document.getElementById(`ppt-${demoId}`).value = 480;
+                document.getElementById(`pd-${demoId}`).value = 60;
+                document.getElementById(`ud-${demoId}`).value = 55;
+                document.getElementById(`ict-${demoId}`).value = 60;
+                document.getElementById(`total-${demoId}`).value = 150;
+                document.getElementById(`good-${demoId}`).value = 120;
+                calculateOEE(demoId);
+            }, 200);
+        };
+    </script>
+</body>
+</html>
